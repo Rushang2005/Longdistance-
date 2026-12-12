@@ -595,14 +595,14 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'thumb-kiss-couple-sanctuary';
 
     // Replace the placeholder values below with your Firebase Web App config before uploading to GitHub Pages:
-   const firebaseConfig = {
-  apiKey: "AIzaSyAKpSXwnPMifPqHkfhoc1fAw1Rrqu8OMbc",
-  authDomain: "thumb-1e647.firebaseapp.com",
-  projectId: "thumb-1e647",
-  storageBucket: "thumb-1e647.firebasestorage.app",
-  messagingSenderId: "151702920582",
-  appId: "1:151702920582:web:bbe13e995dcecb5aab2007"
-};
+    const GITHUB_PAGES_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAKpSXwnPMifPqHkfhoc1fAw1Rrqu8OMbc",
+      authDomain: "thumb-1e647.firebaseapp.com",
+      projectId: "thumb-1e647",
+      storageBucket: "thumb-1e647.firebasestorage.app",
+      messagingSenderId: "151702920582",
+      appId: "1:151702920582:web:bbe13e995dcecb5aab2007"
+    };
 
     function getActiveFirebaseConfig() {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
