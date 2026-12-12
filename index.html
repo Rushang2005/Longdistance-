@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Thumb Kiss — Two Hearts, One Touch</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for gentle synthesized heartbeat & chime sounds -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            velvet: '#0b0612',
+            velvetLight: '#180c24',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #0b0612;
+      color: #fff1f2;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Disable Chrome/Safari mobile long-press context menus & text callouts */
+    .no-callout, #touchPad, #touchPad * {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+    }
+
+    /* Romantic Starlit Velvet Nebula Background */
+    .nebula-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(190, 24, 93, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(126, 34, 206, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 50% 0%, #241033 0%, #0b0612 75%);
+    }
+
+    .nebula-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.42;
+      transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .nebula-orb-1 {
+      width: 65vw;
+      height: 65vw;
+      max-width: 540px;
+      max-height: 540px;
+      top: -12%;
+      left: -10%;
+      background: radial-gradient(circle, #f43f5e, transparent 70%);
+    }
+
+    .nebula-orb-2 {
+      width: 65vw;
+      height: 65vw;
+      max-width: 600px;
+      max-height: 600px;
+      bottom: -15%;
+      right: -10%;
+      background: radial-gradient(circle, #d946ef, transparent 70%);
+      animation-delay: -7s;
+    }
+
+    body.connected-glow .nebula-orb {
+      opacity: 0.72;
+      transform: scale(1.2);
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.08); }
+    }
+
+    /* Floating romantic stardust petals */
+    .romantic-petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.18;
+      animation: driftUp linear infinite;
+    }
+
+    @keyframes driftUp {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.25; }
+      85% { opacity: 0.22; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* Romantic Rose-Gold Glassmorphism Panels */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(33, 17, 46, 0.72) 0%, rgba(18, 10, 28, 0.82) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(251, 113, 133, 0.18);
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 228, 230, 0.12);
+    }
+
+    /* Interactive Touch Pad */
+    #touchPad {
+      touch-action: none;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(190, 24, 93, 0.15) 0%, rgba(28, 15, 42, 0.85) 55%, rgba(11, 6, 18, 0.97) 100%);
+      border: 1.5px solid rgba(251, 113, 133, 0.25);
+      box-shadow:
+        0 28px 65px -15px rgba(0, 0, 0, 0.8),
+        inset 0 0 50px rgba(244, 63, 94, 0.06);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease, transform 0.3s ease;
+    }
+
+    #touchPad.kiss-connected {
+      border-color: rgba(251, 113, 133, 0.85);
+      box-shadow:
+        0 0 80px rgba(244, 63, 94, 0.45),
+        0 0 130px rgba(217, 70, 239, 0.3),
+        inset 0 0 60px rgba(244, 63, 94, 0.28);
+    }
+
+    .fp-ridge {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes slideDownFade {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .whisper-banner {
+      animation: slideDownFade 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.2); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-rose-100 flex flex-col justify-between">
+
+  <!-- Ambient Nebula Background + Floating Romantic Hearts -->
+  <div class="nebula-bg" id="nebulaContainer">
+    <div id="orb1" class="nebula-orb nebula-orb-1"></div>
+    <div id="orb2" class="nebula-orb nebula-orb-2"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="relative z-20 w-full max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between gap-2 no-callout">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-rose-500/30 to-fuchsia-600/30 border border-rose-300/35 flex items-center justify-center shadow-lg shadow-rose-950/50 shrink-0">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-rose-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="font-serif italic text-lg sm:text-2xl font-semibold tracking-tight text-rose-50 leading-none">Thumb Kiss</h1>
+        <p class="text-[10px] sm:text-[11px] text-rose-200/70 tracking-wide mt-0.5 truncate">Two hearts, united by touch</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Sound Toggle Button -->
+      <button id="soundToggleBtn" type="button" title="Toggle Ambient Heartbeat & Chime Sound"
+        class="p-2 sm:p-2.5 rounded-xl glass-card text-rose-200 hover:text-white hover:border-rose-400/35 transition flex items-center gap-1.5 text-xs font-medium">
+        <svg id="soundOnIcon" class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span class="hidden sm:inline" id="soundLabel">Sound On</span>
+      </button>
+
+      <!-- Leave Room Button -->
+      <button id="leaveRoomBtn" type="button"
+        class="hidden px-2.5 sm:px-3 py-2 rounded-xl glass-card text-xs font-medium text-rose-200 hover:text-rose-100 hover:border-rose-400/40 transition">
+        Leave
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Status / Whisper Notification Area -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="relative z-10 flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 py-2 sm:py-3 flex flex-col justify-center">
+
+    <!-- ==================== VIEW 1: ROMANTIC COUPLE LOBBY ==================== -->
+    <section id="lobbyView" class="w-full space-y-4 my-auto">
+      <div class="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5 relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-44 h-44 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-rose-500/15 text-rose-200 border border-rose-400/30">
+            <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
+            Private 2-Person Sanctuary • Auto-Locked
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-white leading-tight">
+            Where your thumb meets <span class="italic text-rose-300">theirs</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-200/75 max-w-md mx-auto leading-relaxed">
+            Create a unique private room and share the invite link with your partner. Once both of you join, the room locks so no third person can enter.
+          </p>
+        </div>
+
+        <!-- Step 1: Identity & Romantic Aura Customization -->
+        <div class="space-y-4 pt-1">
+          <div>
+            <label for="nicknameInput" class="block text-[11px] font-medium uppercase tracking-wider text-rose-200/75 mb-1.5">Your Pet Name / Nickname</label>
+            <input id="nicknameInput" type="text" maxlength="20" placeholder="e.g., My Love, Angel, Leo, Maya..."
+              class="w-full px-4 py-3 rounded-2xl bg-white/[0.06] border border-rose-300/20 text-white placeholder-rose-200/35 focus:outline-none focus:border-rose-400/70 focus:ring-2 focus:ring-rose-500/20 transition text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-rose-200/75 mb-2">Choose Your Soul Aura</label>
+            <div id="auraSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Aura options populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Create Private Room -->
+        <div class="pt-1">
+          <button id="createRoomBtn" type="button"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-600 hover:from-rose-400 hover:to-fuchsia-500 text-white font-semibold text-sm shadow-lg shadow-rose-600/30 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            Create Private Couple Room
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="relative flex items-center">
+          <div class="flex-grow border-t border-rose-200/15"></div>
+          <span class="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-rose-200/50">or join with partner's code</span>
+          <div class="flex-grow border-t border-rose-200/15"></div>
+        </div>
+
+        <!-- Step 3: Join Existing Room by 8-Char Code -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input id="joinCodeInput" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER 8-CHAR CODE"
+            class="w-full px-4 py-3.5 rounded-2xl bg-white/[0.07] border border-rose-300/25 text-center font-mono uppercase tracking-[0.2em] text-white placeholder-rose-200/35 focus:outline-none focus:border-fuchsia-400/80 focus:ring-2 focus:ring-fuchsia-500/20 transition text-sm" />
+          <button id="joinRoomBtn" type="button"
+            class="px-6 py-3.5 rounded-2xl bg-white/12 hover:bg-rose-500/25 border border-rose-300/30 text-rose-50 font-semibold text-sm transition active:scale-[0.98] shrink-0">
+            Join Sanctuary
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE THUMB KISS SANCTUARY ==================== -->
+    <section id="roomView" class="hidden w-full space-y-3 sm:space-y-4 my-auto">
+
+      <!-- Room Invite Link, Privacy Lock & Partner Presence Bar -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 space-y-3 no-callout">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Unique Room Code -->
+          <div class="flex items-center gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-widest text-rose-200/65">Room Code</span>
+                <span id="roomLockBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  1/2 Open
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="displayRoomCode" class="font-mono text-base sm:text-lg font-bold tracking-[0.18em] text-white">--------</span>
+                <button id="copyCodeBtn" type="button" title="Copy Room Code"
+                  class="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/25 text-rose-200 transition active:scale-95">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Partner Presence Status Pill -->
+          <div class="flex items-center gap-2 bg-black/40 px-3 py-2 rounded-xl border border-rose-300/15 max-w-full">
+            <span id="partnerStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
+            <div class="text-left min-w-0">
+              <p id="partnerNameLabel" class="text-xs font-semibold text-rose-50 leading-tight truncate">Waiting for your love...</p>
+              <p id="partnerStateLabel" class="text-[10px] sm:text-[11px] text-rose-200/65 leading-tight truncate">Share invite link below</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Copyable & Shareable Invite Link Row -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <input id="inviteLinkField" type="text" readonly
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/45 border border-rose-300/20 text-[11px] font-mono text-rose-100/85 focus:outline-none truncate" />
+          <button id="copyInviteBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500/80 to-pink-600/80 hover:from-rose-500 hover:to-pink-600 border border-rose-300/30 text-xs font-semibold text-white transition flex items-center gap-1.5 active:scale-95 shrink-0 shadow">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span id="copyBtnText">Invite Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTRAL INTERACTIVE THUMB KISS PAD (60fps High-DPI Canvas) -->
+      <div class="relative flex flex-col items-center no-callout">
+        <div id="touchPad" class="w-full aspect-square max-h-[380px] sm:max-h-[420px] rounded-[2rem] sm:rounded-[2.25rem] flex items-center justify-center cursor-pointer no-callout">
+
+          <!-- Unified High-DPI 60fps Interactive Canvas -->
+          <canvas id="particleCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+          <!-- Subtle Ambient Center Guide Watermark -->
+          <div id="centerFingerprintWrap" class="relative z-0 pointer-events-none flex flex-col items-center justify-center transition-opacity duration-500 opacity-25">
+            <svg id="centerFingerprintSvg" class="w-28 h-36 sm:w-40 sm:h-48 transition-all duration-500" viewBox="0 0 120 150">
+              <defs>
+                <linearGradient id="fpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="fpStop1" offset="0%" stop-color="#fb7185" />
+                  <stop id="fpStop2" offset="100%" stop-color="#e879f9" />
+                </linearGradient>
+              </defs>
+              <g stroke="url(#fpGrad)" stroke-width="1.8" class="fp-ridge">
+                <path d="M60 22 C35 22, 20 42, 20 72 C20 98, 25 116, 33 130" />
+                <path d="M60 22 C85 22, 100 42, 100 72 C100 94, 96 112, 89 126" />
+                <path d="M60 35 C42 35, 31 50, 31 73 C31 95, 36 112, 44 126" />
+                <path d="M60 35 C78 35, 89 50, 89 73 C89 92, 85 109, 78 123" />
+                <path d="M60 48 C48 48, 42 58, 42 75 C42 92, 46 108, 54 122" />
+                <path d="M60 48 C72 48, 78 58, 78 75 C78 90, 74 105, 67 119" />
+                <path d="M60 61 C54 61, 51 66, 51 77 C51 90, 55 104, 61 116" />
+                <path d="M60 61 C66 61, 69 66, 69 77 C69 88, 66 100, 61 110" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Live Connection Banner, Distance Radar & Timer at Top of Pad -->
+          <div class="absolute top-3 inset-x-3 z-20 pointer-events-none flex flex-col items-center text-center">
+            <div id="connectionBadge"
+              class="px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-rose-300/20 text-[11px] sm:text-xs font-medium text-rose-100 transition-all duration-300 flex items-center gap-2 shadow-lg max-w-full">
+              <span id="connectionDot" class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+              <span id="connectionStatusText" class="truncate">Press &amp; hold your thumb on the glass</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <div id="proximityPill" class="hidden px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-rose-300/20 text-[10px] sm:text-[11px] font-mono text-rose-100 shadow">
+                --% away
+              </div>
+              <div id="liveTimerPill" class="hidden px-3 py-0.5 rounded-full bg-rose-500/35 border border-rose-300/60 text-rose-100 font-mono text-[11px] sm:text-xs font-semibold tracking-wider shadow-lg">
+                00.0s
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtle Bottom Prompt Inside Pad -->
+          <div id="padBottomHint" class="absolute bottom-3 inset-x-4 z-20 pointer-events-none text-center">
+            <p class="text-[10px] sm:text-[11px] text-rose-200/75">Slide your thumb gently • Meet your partner's glowing aura</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send a Pulse / Whisper Bar -->
+      <div class="glass-card rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-rose-100 flex items-center gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            Whisper a Sweet Note
+          </span>
+          <span id="lastWhisperPreview" class="text-[11px] text-rose-200/70 italic truncate max-w-[55%]"></span>
+        </div>
+
+        <!-- Quick Romantic Preset Chips -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-whisper="My heart beats for you 💓"
+            class="whisper-chip px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-300/20 hover:border-rose-400/40 text-[11px] text-rose-100 transition active:scale-95">
+            💓 Heart beats for you
+          </button>
+          <button type="button" data-whisper="Wish you were in my arms ✨"
+            class="whisper-chip px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-300/20 hover:border-rose-400/40 text-[11px] text-rose-100 transition active:scale-95">
+            ✨ Wish you were here
+          </button>
+          <button type="button" data-whisper="Sending a warm kiss 💋"
+            class="whisper-chip px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-300/20 hover:border-rose-400/40 text-[11px] text-rose-100 transition active:scale-95">
+            💋 Warm kiss
+          </button>
+        </div>
+
+        <!-- Custom Short Love Note Input -->
+        <form id="whisperForm" class="flex items-center gap-2">
+          <input id="whisperInput" type="text" maxlength="60" placeholder="Whisper something sweet..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-rose-300/20 text-xs text-white placeholder-rose-200/35 focus:outline-none focus:border-rose-400/60 transition" />
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white text-xs font-semibold transition active:scale-95 shrink-0 shadow">
+            Send
+          </button>
+        </form>
+      </div>
+
+      <!-- Couple Milestones & Stats Footer Cards -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-2.5 no-callout">
+        <div class="glass-card rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-rose-200/65">Thumb Kisses</span>
+          <span id="statTotalKisses" class="font-serif text-lg sm:text-2xl font-semibold text-white mt-0.5 block">0</span>
+        </div>
+        <div class="glass-card rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-rose-200/65">Longest Embrace</span>
+          <span id="statLongestHold" class="font-serif text-lg sm:text-2xl font-semibold text-rose-300 mt-0.5 block">0.0s</span>
+        </div>
+        <div class="glass-card rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-rose-200/65">Last Touched</span>
+          <span id="statLastConnected" class="text-[11px] sm:text-sm font-medium text-fuchsia-200 mt-1 sm:mt-1.5 block truncate">Not yet</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Subtle Romantic Footer -->
+  <footer class="relative z-10 text-center py-2.5 px-4 text-[10px] sm:text-[11px] text-rose-200/50 no-callout">
+    Private 2-person sanctuary • Hold your thumbs together across any distance
+  </footer>
+
+  <!-- ==================== FIREBASE & APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -------------------------------------------------------------------------
+    // 1. ROMANTIC SOUL AURA THEMES & APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const AURA_THEMES = [
+      { id: 'crimson', name: 'Crimson Rose', hex: '#fb7185', glow: 'rgba(244, 63, 94, 0.55)', bg: 'bg-rose-500/20', border: 'border-rose-400/60' },
+      { id: 'blush', name: 'Champagne Blush', hex: '#f472b6', glow: 'rgba(236, 72, 153, 0.52)', bg: 'bg-pink-500/20', border: 'border-pink-400/60' },
+      { id: 'amethyst', name: 'Velvet Amethyst', hex: '#c084fc', glow: 'rgba(168, 85, 247, 0.52)', bg: 'bg-purple-500/20', border: 'border-purple-400/60' },
+      { id: 'candlelight', name: 'Candlelight Gold', hex: '#fbbf24', glow: 'rgba(245, 158, 11, 0.50)', bg: 'bg-amber-500/20', border: 'border-amber-400/60' }
+    ];
+
+    const state = {
+      user: null,
+      userId: null,
+      nickname: 'Sweetheart',
+      selectedAura: AURA_THEMES[0],
+      partnerAuraObj: AURA_THEMES[2],
+      roomCode: null,
+      roomUnsubscribe: null,
+      heartbeatInterval: null,
+      partnerData: null,
+
+      // Local touch coordinates & smooth visual spring state
+      localPressing: false,
+      localHovering: false,
+      localX: 0.5,
+      localY: 0.5,
+      localVisualX: 0.5,
+      localVisualY: 0.5,
+      localScale: 0,
+      localTrail: [],
+
+      // Partner target & smooth spring-damped coordinates
+      partnerTargetX: 0.5,
+      partnerTargetY: 0.5,
+      partnerVisualX: 0.5,
+      partnerVisualY: 0.5,
+      partnerVelX: 0,
+      partnerVelY: 0,
+      partnerScale: 0,
+      partnerTrail: [],
+
+      // Connection & alignment state
+      proximityNorm: 1,
+      isKissConnected: false,
+      isAlignedClose: false,
+      kissStartTime: null,
+      heartBeatPhase: 0,
+      lastSyncTime: 0,
+      lastWhisperId: null,
+
+      // Audio & timers
+      soundEnabled: true,
+      audioReady: false,
+      hapticInterval: null,
+      rippleInterval: null,
+      kissTimerInterval: null,
+
+      stats: {
+        totalKisses: 0,
+        longestHoldSec: 0
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. FLOATING ROMANTIC HEARTS & MOBILE CALLOUT PREVENTION
+    // -------------------------------------------------------------------------
+    function spawnRomanticFloatingHearts() {
+      const container = document.getElementById('nebulaContainer');
+      if (!container) return;
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'romantic-petal text-rose-300';
+        const size = 10 + Math.random() * 12;
+        petal.style.left = `${Math.random() * 96}%`;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size}px`;
+        petal.style.animationDuration = `${14 + Math.random() * 14}s`;
+        petal.style.animationDelay = `${-Math.random() * 20}s`;
+        petal.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        container.appendChild(petal);
+      }
+    }
+
+    // Prevent long-press Chrome/Safari context menus & accidental text selection on touch pad
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('#touchPad') || e.target.closest('.no-callout')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener('selectstart', (e) => {
+      if (e.target.closest('#touchPad') || e.target.closest('.no-callout')) {
+        e.preventDefault();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. FIREBASE INITIALIZATION (EMBED YOUR CONFIG DIRECTLY BELOW FOR GITHUB)
+    // -------------------------------------------------------------------------
+    let app = null;
+    let auth = null;
+    let db = null;
+    let firebaseAvailable = false;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'thumb-kiss-couple-sanctuary';
+
+    // Replace the placeholder values below with your Firebase Web App config before uploading to GitHub Pages:
+   const firebaseConfig = {
+  apiKey: "AIzaSyAKpSXwnPMifPqHkfhoc1fAw1Rrqu8OMbc",
+  authDomain: "thumb-1e647.firebaseapp.com",
+  projectId: "thumb-1e647",
+  storageBucket: "thumb-1e647.firebasestorage.app",
+  messagingSenderId: "151702920582",
+  appId: "1:151702920582:web:bbe13e995dcecb5aab2007"
+};
+
+    function getActiveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return JSON.parse(__firebase_config);
+      }
+      if (
+        GITHUB_PAGES_FIREBASE_CONFIG &&
+        GITHUB_PAGES_FIREBASE_CONFIG.apiKey &&
+        !GITHUB_PAGES_FIREBASE_CONFIG.apiKey.startsWith('PASTE_')
+      ) {
+        return GITHUB_PAGES_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initFirebase() {
+      try {
+        const firebaseConfig = getActiveFirebaseConfig();
+        if (firebaseConfig && firebaseConfig.apiKey) {
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          await new Promise((resolve) => {
+            const unsub = onAuthStateChanged(auth, (user) => {
+              if (user) {
+                state.user = user;
+                state.userId = user.uid;
+                firebaseAvailable = true;
+                unsub();
+                resolve();
+              }
+            });
+          });
+        } else {
+          console.warn("Firebase config not yet filled in GITHUB_PAGES_FIREBASE_CONFIG inside index.html.");
+        }
+      } catch (err) {
+        console.warn("Firebase initialization error:", err);
+        firebaseAvailable = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DOM ELEMENT REFERENCES
+    // -------------------------------------------------------------------------
+    const lobbyView = document.getElementById('lobbyView');
+    const roomView = document.getElementById('roomView');
+    const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const auraSelector = document.getElementById('auraSelector');
+    const createRoomBtn = document.getElementById('createRoomBtn');
+    const joinCodeInput = document.getElementById('joinCodeInput');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+
+    const displayRoomCode = document.getElementById('displayRoomCode');
+    const roomLockBadge = document.getElementById('roomLockBadge');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const inviteLinkField = document.getElementById('inviteLinkField');
+    const copyInviteBtn = document.getElementById('copyInviteBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+
+    const partnerStatusDot = document.getElementById('partnerStatusDot');
+    const partnerNameLabel = document.getElementById('partnerNameLabel');
+    const partnerStateLabel = document.getElementById('partnerStateLabel');
+
+    const touchPad = document.getElementById('touchPad');
+    const particleCanvas = document.getElementById('particleCanvas');
+    const centerFingerprintWrap = document.getElementById('centerFingerprintWrap');
+
+    const connectionBadge = document.getElementById('connectionBadge');
+    const connectionDot = document.getElementById('connectionDot');
+    const connectionStatusText = document.getElementById('connectionStatusText');
+    const proximityPill = document.getElementById('proximityPill');
+    const liveTimerPill = document.getElementById('liveTimerPill');
+
+    const whisperForm = document.getElementById('whisperForm');
+    const whisperInput = document.getElementById('whisperInput');
+    const lastWhisperPreview = document.getElementById('lastWhisperPreview');
+
+    const statTotalKisses = document.getElementById('statTotalKisses');
+    const statLongestHold = document.getElementById('statLongestHold');
+    const statLastConnected = document.getElementById('statLastConnected');
+
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const toastContainer = document.getElementById('toastContainer');
+
+    // -------------------------------------------------------------------------
+    // 6. SYNTHESIZED AUDIO ENGINE (TONE.JS)
+    // -------------------------------------------------------------------------
+    let chimeSynth = null;
+    let heartbeatSynth = null;
+    let heartbeatLoop = null;
+
+    async function ensureAudioReady() {
+      if (!state.soundEnabled) return;
+      try {
+        if (typeof Tone !== 'undefined') {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!state.audioReady) {
+            chimeSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.08, decay: 0.5, sustain: 0.2, release: 1.4 }
+            }).toDestination();
+            chimeSynth.volume.value = -12;
+
+            heartbeatSynth = new Tone.MembraneSynth({
+              pitchDecay: 0.06,
+              octaves: 3,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 0.25, sustain: 0.01, release: 0.4 }
+            }).toDestination();
+            heartbeatSynth.volume.value = -10;
+
+            state.audioReady = true;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function playConnectSound() {
+      if (!state.soundEnabled || !state.audioReady || !chimeSynth) return;
+      try {
+        const now = Tone.now();
+        chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '2n', now);
+        startHeartbeatSound();
+      } catch (e) {}
+    }
+
+    function startHeartbeatSound() {
+      if (!state.soundEnabled || !state.audioReady || !heartbeatSynth) return;
+      stopHeartbeatSound();
+      const beat = () => {
+        if (!state.isKissConnected || !state.soundEnabled) return;
+        try {
+          const now = Tone.now();
+          heartbeatSynth.triggerAttackRelease('C2', '8n', now);
+          heartbeatSynth.triggerAttackRelease('G1', '8n', now + 0.18);
+        } catch (e) {}
+      };
+      beat();
+      heartbeatLoop = setInterval(beat, 1200);
+    }
+
+    function stopHeartbeatSound() {
+      if (heartbeatLoop) {
+        clearInterval(heartbeatLoop);
+        heartbeatLoop = null;
+      }
+    }
+
+    function playWhisperSound() {
+      if (!state.soundEnabled || !state.audioReady || !chimeSynth) return;
+      try {
+        const now = Tone.now();
+        chimeSynth.triggerAttackRelease('E5', '16n', now);
+        chimeSynth.triggerAttackRelease('A5', '8n', now + 0.1);
+      } catch (e) {}
+    }
+
+    soundToggleBtn.addEventListener('click', async () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        await ensureAudioReady();
+        soundOnIcon.classList.remove('hidden');
+        soundOffIcon.classList.add('hidden');
+        soundLabel.textContent = 'Sound On';
+        showToast('Romantic heartbeat audio enabled', 'rose');
+        if (state.isKissConnected) startHeartbeatSound();
+      } else {
+        stopHeartbeatSound();
+        soundOnIcon.classList.add('hidden');
+        soundOffIcon.classList.remove('hidden');
+        soundLabel.textContent = 'Muted';
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 7. UI HELPERS: TOASTS, AURA SELECTOR & INVITE SHARING
+    // -------------------------------------------------------------------------
+    function showToast(message, accent = 'rose', duration = 3400) {
+      const el = document.createElement('div');
+      const borderClass = accent === 'violet' ? 'border-fuchsia-400/45' : 'border-rose-400/45';
+      const dotClass = accent === 'violet' ? 'bg-fuchsia-400' : 'bg-rose-400';
+      el.className = `whisper-banner pointer-events-auto glass-card px-4 py-2.5 rounded-2xl border ${borderClass} flex items-center gap-2.5 shadow-2xl text-xs sm:text-sm text-rose-50`;
+      el.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${dotClass} shrink-0 animate-pulse"></span>
+        <span class="font-medium">${escapeHtml(message)}</span>
+      `;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, duration);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderAuraSelector() {
+      auraSelector.innerHTML = '';
+      AURA_THEMES.forEach((aura) => {
+        const isSelected = state.selectedAura.id === aura.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-2.5 rounded-2xl border text-left transition flex items-center gap-2 ${
+          isSelected
+            ? `${aura.bg} ${aura.border} text-white shadow-lg`
+            : 'bg-white/[0.04] border-rose-200/15 text-rose-100/80 hover:bg-white/[0.08]'
+        }`;
+        btn.innerHTML = `
+          <span class="w-3.5 h-3.5 rounded-full shrink-0 shadow-md" style="background-color: ${aura.hex}; box-shadow: 0 0 12px ${aura.hex}"></span>
+          <span class="text-xs font-medium truncate">${aura.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedAura = aura;
+          renderAuraSelector();
+          applyLocalAuraStyles();
+        });
+        auraSelector.appendChild(btn);
+      });
+    }
+
+    function applyLocalAuraStyles() {
+      const aura = state.selectedAura;
+      document.getElementById('fpStop1').setAttribute('stop-color', aura.hex);
+      document.getElementById('orb1').style.background = `radial-gradient(circle, ${aura.hex}, transparent 70%)`;
+    }
+
+    function applyPartnerAuraStyles(partnerAuraId) {
+      const aura = AURA_THEMES.find(a => a.id === partnerAuraId) || AURA_THEMES[2];
+      state.partnerAuraObj = aura;
+      document.getElementById('fpStop2').setAttribute('stop-color', aura.hex);
+      document.getElementById('orb2').style.background = `radial-gradient(circle, ${aura.hex}, transparent 70%)`;
+    }
+
+    function buildInviteUrl(code) {
+      const shareUrl = new URL(window.location.href);
+      shareUrl.search = '';
+      shareUrl.hash = '';
+      shareUrl.searchParams.set('room', code);
+      return shareUrl.toString();
+    }
+
+    function copyTextToClipboard(text) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+      return ok;
+    }
+
+    copyCodeBtn.addEventListener('click', () => {
+      if (!state.roomCode) return;
+      copyTextToClipboard(state.roomCode);
+      showToast(`Room code ${state.roomCode} copied!`, 'rose');
+    });
+
+    copyInviteBtn.addEventListener('click', async () => {
+      if (!state.roomCode) return;
+      const inviteUrl = buildInviteUrl(state.roomCode);
+      const shareMessage = `Join our private Thumb Kiss room 💕 Code: ${state.roomCode}`;
+
+      // Copy link immediately as reliable fallback
+      copyTextToClipboard(inviteUrl);
+      copyBtnText.textContent = 'Copied!';
+      setTimeout(() => { copyBtnText.textContent = 'Invite Link'; }, 2400);
+
+      // Use native mobile share sheet if supported
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Thumb Kiss — Private Couple Room',
+            text: shareMessage,
+            url: inviteUrl
+          });
+          return;
+        } catch (err) {
+          // User dismissed share sheet; clipboard copy already succeeded
+        }
+      }
+      showToast(`Invite link copied! Send it to your partner 💕`, 'rose');
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. HIGH-DPI 60FPS CANVAS ENGINE: SPRING PHYSICS, TRAILS, FILAMENTS & RADAR
+    // -------------------------------------------------------------------------
+    const pCtx = particleCanvas.getContext('2d');
+    let canvasWidth = 360;
+    let canvasHeight = 360;
+    let particles = [];
+    let ripples = [];
+    let lastFrameTime = performance.now();
+
+    function resizeParticleCanvas() {
+      const rect = touchPad.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasWidth = rect.width;
+        canvasHeight = rect.height;
+        particleCanvas.width = Math.round(rect.width * dpr);
+        particleCanvas.height = Math.round(rect.height * dpr);
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    window.addEventListener('resize', resizeParticleCanvas);
+
+    function spawnSparks(normX, normY, count = 8, colorHex = '#fb7185') {
+      const x = normX * canvasWidth;
+      const y = normY * canvasHeight;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.5 + Math.random() * 2.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.35,
+          size: 1.4 + Math.random() * 2.6,
+          alpha: 1,
+          decay: 0.016 + Math.random() * 0.02,
+          color: Math.random() > 0.35 ? colorHex : '#fff1f2'
+        });
+      }
+    }
+
+    function spawnCanvasRipple(normX, normY, colorHex = '#fb7185') {
+      ripples.push({
+        x: normX * canvasWidth,
+        y: normY * canvasHeight,
+        radius: 18,
+        maxRadius: Math.min(canvasWidth, canvasHeight) * 0.45,
+        alpha: 0.85,
+        color: colorHex
+      });
+    }
+
+    function drawBiometricThumbprint(ctx, cx, cy, scale, colorHex, glowRgba, labelText, isPressing, pulsePhase, magneticPullX = 0, magneticPullY = 0) {
+      if (scale <= 0.01) return;
+      const drawX = cx + magneticPullX;
+      const drawY = cy + magneticPullY;
+      const baseRadius = Math.min(canvasWidth, canvasHeight) * 0.12 * scale;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      const auraGrad = ctx.createRadialGradient(0, 0, baseRadius * 0.15, 0, 0, baseRadius * 2.15);
+      auraGrad.addColorStop(0, glowRgba);
+      auraGrad.addColorStop(0.55, colorHex + '28');
+      auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseRadius * 2.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sonarExpand = 1 + Math.sin(pulsePhase * 2) * 0.08;
+      ctx.strokeStyle = colorHex + (isPressing ? '88' : '44');
+      ctx.lineWidth = isPressing ? 1.8 : 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseRadius * 1.22 * sonarExpand, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(18, 9, 28, 0.58)';
+      ctx.beginPath();
+      ctx.arc(0, 0, baseRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, baseRadius * 0.86, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.strokeStyle = colorHex;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.1;
+
+      const ridgeCount = 6;
+      for (let i = 1; i <= ridgeCount; i++) {
+        const frac = i / (ridgeCount + 0.5);
+        const rx = baseRadius * 0.82 * frac;
+        const ry = baseRadius * 1.04 * frac;
+        ctx.globalAlpha = 0.42 + (1 - frac) * 0.52;
+
+        ctx.beginPath();
+        ctx.ellipse(0, baseRadius * 0.06, rx, ry, 0, -Math.PI * 0.85 + i * 0.06, Math.PI * 0.72 - i * 0.05);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(0, baseRadius * 0.06, rx * 0.88, ry * 0.9, 0, Math.PI * 0.82, Math.PI * 1.12);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (labelText && scale > 0.65) {
+        ctx.globalAlpha = Math.min(1, (scale - 0.65) * 3);
+        ctx.font = '600 11px Inter, sans-serif';
+        const textMetrics = ctx.measureText(labelText);
+        const pillW = textMetrics.width + 18;
+        const pillH = 20;
+        const pillY = baseRadius + 14;
+
+        ctx.fillStyle = 'rgba(11, 6, 18, 0.84)';
+        ctx.beginPath();
+        ctx.roundRect(-pillW / 2, pillY - pillH / 2, pillW, pillH, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = colorHex + '77';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff1f2';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, 0, pillY + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawMotionTrail(ctx, trail, colorHex, maxRadius) {
+      if (trail.length < 2) return;
+      ctx.save();
+      for (let i = 1; i < trail.length; i++) {
+        const prev = trail[i - 1];
+        const curr = trail[i];
+        const progress = i / trail.length;
+        ctx.strokeStyle = colorHex;
+        ctx.globalAlpha = progress * 0.36;
+        ctx.lineWidth = maxRadius * 0.65 * progress;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(prev.x * canvasWidth, prev.y * canvasHeight);
+        ctx.lineTo(curr.x * canvasWidth, curr.y * canvasHeight);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawEnergyFilament(ctx, x1, y1, x2, y2, color1, color2, proximityNorm, timeSec) {
+      if (proximityNorm > 0.55) return;
+      const strength = Math.max(0, Math.min(1, 1 - proximityNorm / 0.55));
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) return;
+
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, color1);
+      grad.addColorStop(0.5, '#fff1f2');
+      grad.addColorStop(1, color2);
+
+      for (let strand = -1; strand <= 1; strand += 2) {
+        ctx.beginPath();
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = strength * 0.68;
+        ctx.lineWidth = 1.5 + strength * 2.5;
+        ctx.shadowColor = '#fb7185';
+        ctx.shadowBlur = 14 * strength;
+
+        const steps = 28;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const envelope = Math.sin(t * Math.PI);
+          const wave = Math.sin(t * Math.PI * 3 + timeSec * 6 * strand) * (14 * strength) * envelope;
+          const px = x1 + dx * t + nx * wave;
+          const py = y1 + dy * t + ny * wave;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBorderRadar(ctx, normX, normY, colorHex, timeSec) {
+      const px = normX * canvasWidth;
+      const py = normY * canvasHeight;
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 4);
+
+      ctx.save();
+      const edgeGrad = ctx.createRadialGradient(px, py, 10, px, py, canvasWidth * 0.48);
+      edgeGrad.addColorStop(0, colorHex + '24');
+      edgeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      ctx.strokeStyle = colorHex;
+      ctx.globalAlpha = 0.25 + pulse * 0.25;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.arc(px, py, 56 + pulse * 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const timeSec = now / 1000;
+
+      // Exponential spring-damper interpolation for smooth 60fps partner gliding
+      const stiffness = 190;
+      const damping = 22;
+      const ax = (state.partnerTargetX - state.partnerVisualX) * stiffness - state.partnerVelX * damping;
+      const ay = (state.partnerTargetY - state.partnerVisualY) * stiffness - state.partnerVelY * damping;
+      state.partnerVelX += ax * dt;
+      state.partnerVelY += ay * dt;
+      state.partnerVisualX += state.partnerVelX * dt;
+      state.partnerVisualY += state.partnerVelY * dt;
+
+      state.localVisualX += (state.localX - state.localVisualX) * Math.min(1, dt * 45);
+      state.localVisualY += (state.localY - state.localVisualY) * Math.min(1, dt * 45);
+
+      const p = state.partnerData;
+      const partnerOnline = p && (Date.now() - (p.lastActive || 0) < 25000);
+      const partnerActive = Boolean(partnerOnline && (p.pressing || p.hovering));
+      const targetPartnerScale = partnerActive ? (p.pressing ? 1.0 : 0.78) : 0;
+      state.partnerScale += (targetPartnerScale - state.partnerScale) * Math.min(1, dt * 14);
+
+      const localActive = state.localPressing || state.localHovering;
+      const targetLocalScale = localActive ? (state.localPressing ? 1.0 : 0.72) : 0;
+      state.localScale += (targetLocalScale - state.localScale) * Math.min(1, dt * 18);
+
+      if (state.localScale > 0.15) {
+        state.localTrail.push({ x: state.localVisualX, y: state.localVisualY });
+        if (state.localTrail.length > 18) state.localTrail.shift();
+      } else if (state.localTrail.length > 0) {
+        state.localTrail.shift();
+      }
+
+      if (state.partnerScale > 0.15) {
+        state.partnerTrail.push({ x: state.partnerVisualX, y: state.partnerVisualY });
+        if (state.partnerTrail.length > 22) state.partnerTrail.shift();
+      } else if (state.partnerTrail.length > 0) {
+        state.partnerTrail.shift();
+      }
+
+      pCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      const lx = state.localVisualX * canvasWidth;
+      const ly = state.localVisualY * canvasHeight;
+      const px = state.partnerVisualX * canvasWidth;
+      const py = state.partnerVisualY * canvasHeight;
+      const thumbRadius = Math.min(canvasWidth, canvasHeight) * 0.12;
+
+      if (partnerActive) {
+        drawBorderRadar(pCtx, state.partnerVisualX, state.partnerVisualY, state.partnerAuraObj.hex, timeSec);
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.radius += 125 * dt;
+        r.alpha -= 0.65 * dt;
+        if (r.alpha <= 0 || r.radius >= r.maxRadius) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        pCtx.save();
+        pCtx.strokeStyle = r.color;
+        pCtx.globalAlpha = Math.max(0, r.alpha);
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+        pCtx.stroke();
+        pCtx.restore();
+      }
+
+      drawMotionTrail(pCtx, state.partnerTrail, state.partnerAuraObj.hex, thumbRadius * state.partnerScale);
+      drawMotionTrail(pCtx, state.localTrail, state.selectedAura.hex, thumbRadius * state.localScale);
+
+      let magLocalX = 0, magLocalY = 0, magPartnerX = 0, magPartnerY = 0;
+      if (localActive && partnerActive) {
+        const dx = state.partnerVisualX - state.localVisualX;
+        const dy = state.partnerVisualY - state.localVisualY;
+        const normDist = Math.hypot(dx, dy);
+        state.proximityNorm = normDist;
+
+        drawEnergyFilament(
+          pCtx,
+          lx,
+          ly,
+          px,
+          py,
+          state.selectedAura.hex,
+          state.partnerAuraObj.hex,
+          normDist,
+          timeSec
+        );
+
+        if (normDist < 0.28 && normDist > 0.005) {
+          const pull = (1 - normDist / 0.28) * 10;
+          magLocalX = (dx / normDist) * pull;
+          magLocalY = (dy / normDist) * pull;
+          magPartnerX = -(dx / normDist) * pull;
+          magPartnerY = -(dy / normDist) * pull;
+        }
+      }
+
+      drawBiometricThumbprint(
+        pCtx,
+        px,
+        py,
+        state.partnerScale,
+        state.partnerAuraObj.hex,
+        state.partnerAuraObj.glow,
+        p ? (p.name || 'My Love') : 'My Love',
+        Boolean(p && p.pressing),
+        timeSec,
+        magPartnerX,
+        magPartnerY
+      );
+
+      drawBiometricThumbprint(
+        pCtx,
+        lx,
+        ly,
+        state.localScale,
+        state.selectedAura.hex,
+        state.selectedAura.glow,
+        state.nickname || 'You',
+        state.localPressing,
+        timeSec + 0.8,
+        magLocalX,
+        magLocalY
+      );
+
+      if (state.isKissConnected && state.isAlignedClose) {
+        const midX = (lx + px) / 2;
+        const midY = (ly + py) / 2;
+        state.heartBeatPhase += dt * 5.2;
+        const beat = 1 + Math.pow(Math.sin(state.heartBeatPhase), 4) * 0.24;
+
+        pCtx.save();
+        pCtx.translate(midX, midY);
+        pCtx.scale(beat, beat);
+
+        const hGrad = pCtx.createRadialGradient(0, 0, 4, 0, 0, 52);
+        hGrad.addColorStop(0, 'rgba(251, 113, 133, 0.78)');
+        hGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        pCtx.fillStyle = hGrad;
+        pCtx.beginPath();
+        pCtx.arc(0, 0, 52, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = '#fb7185';
+        pCtx.shadowColor = '#f43f5e';
+        pCtx.shadowBlur = 18;
+        pCtx.beginPath();
+        pCtx.moveTo(0, 12);
+        pCtx.bezierCurveTo(-20, -4, -18, -22, 0, -10);
+        pCtx.bezierCurveTo(18, -22, 20, -4, 0, 12);
+        pCtx.fill();
+        pCtx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.alpha -= pt.decay;
+        if (pt.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        pCtx.save();
+        pCtx.globalAlpha = pt.alpha;
+        pCtx.fillStyle = pt.color;
+        pCtx.shadowBlur = 10;
+        pCtx.shadowColor = pt.color;
+        pCtx.beginPath();
+        pCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. CRYPTOGRAPHIC UNIQUE ROOM CODES & STRICT 2-PERSON PRIVACY LOCKING
+    // -------------------------------------------------------------------------
+    function generateUniqueRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const randomBytes = new Uint32Array(8);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(randomBytes);
+      } else {
+        for (let i = 0; i < 8; i++) randomBytes[i] = Math.floor(Math.random() * 0xffffffff);
+      }
+      let code = '';
+      for (let i = 0; i < 8; i++) {
+        code += chars[randomBytes[i] % chars.length];
+      }
+      return code;
+    }
+
+    function getSanitizedNickname() {
+      const val = nicknameInput.value.trim();
+      return val || 'Sweetheart';
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'thumb_kiss_rooms', code);
+    }
+
+    async function createRoom() {
+      await ensureAudioReady();
+      state.nickname = getSanitizedNickname();
+
+      if (!firebaseAvailable || !state.user) {
+        showToast('Firebase config missing in index.html — add your Firebase keys in GITHUB_PAGES_FIREBASE_CONFIG.', 'rose', 5000);
+        return;
+      }
+
+      createRoomBtn.disabled = true;
+      createRoomBtn.classList.add('opacity-70');
+
+      try {
+        let code = generateUniqueRoomCode();
+        let roomRef = getRoomDocRef(code);
+        let attempts = 0;
+        while (attempts < 5) {
+          const existing = await getDoc(roomRef);
+          if (!existing.exists()) break;
+          code = generateUniqueRoomCode();
+          roomRef = getRoomDocRef(code);
+          attempts++;
+        }
+
+        state.roomCode = code;
+
+        await setDoc(roomRef, {
+          roomCode: code,
+          createdAt: serverTimestamp(),
+          maxParticipants: 2,
+          allowedUids: [state.userId],
+          isLocked: false,
+          stats: {
+            totalKisses: 0,
+            longestHoldSec: 0,
+            lastConnectedAt: null
+          },
+          lastWhisper: null,
+          participants: {
+            [state.userId]: {
+              uid: state.userId,
+              name: state.nickname,
+              aura: state.selectedAura.id,
+              pressing: false,
+              hovering: false,
+              x: 0.5,
+              y: 0.5,
+              lastActive: Date.now()
+            }
+          }
+        });
+
+        enterRoomUI(code);
+        subscribeToRoom(code);
+        startPresenceHeartbeat();
+        showToast(`Private sanctuary ${code} created! Share the invite link with your partner.`, 'rose');
+      } catch (err) {
+        console.error('Create room error:', err);
+        showToast('Could not create room. Check Firebase Firestore permissions & network.', 'rose');
+      } finally {
+        createRoomBtn.disabled = false;
+        createRoomBtn.classList.remove('opacity-70');
+      }
+    }
+
+    async function joinRoom() {
+      await ensureAudioReady();
+      const code = joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 4) {
+        showToast('Please enter your partner’s 8-character room code.', 'rose');
+        return;
+      }
+
+      state.nickname = getSanitizedNickname();
+
+      if (!firebaseAvailable || !state.user) {
+        showToast('Firebase config missing in index.html — add your Firebase keys in GITHUB_PAGES_FIREBASE_CONFIG.', 'rose', 5000);
+        return;
+      }
+
+      joinRoomBtn.disabled = true;
+      joinRoomBtn.classList.add('opacity-70');
+
+      try {
+        const roomRef = getRoomDocRef(code);
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) {
+            throw new Error('ROOM_NOT_FOUND');
+          }
+
+          const data = snap.data();
+          const allowedUids = Array.isArray(data.allowedUids) ? data.allowedUids : Object.keys(data.participants || {});
+          const isAlreadyMember = allowedUids.includes(state.userId);
+
+          if (!isAlreadyMember && allowedUids.length >= 2) {
+            throw new Error('ROOM_LOCKED_FULL');
+          }
+
+          const updatedAllowed = isAlreadyMember ? allowedUids : [...allowedUids, state.userId];
+          const shouldLock = updatedAllowed.length >= 2;
+
+          transaction.update(roomRef, {
+            allowedUids: updatedAllowed,
+            isLocked: shouldLock,
+            [`participants.${state.userId}`]: {
+              uid: state.userId,
+              name: state.nickname,
+              aura: state.selectedAura.id,
+              pressing: false,
+              hovering: false,
+              x: 0.5,
+              y: 0.5,
+              lastActive: Date.now()
+            }
+          });
+        });
+
+        state.roomCode = code;
+        enterRoomUI(code);
+        subscribeToRoom(code);
+        startPresenceHeartbeat();
+        showToast(`Connected & locked private sanctuary ${code} for just the two of you 💕`, 'rose');
+      } catch (err) {
+        if (err.message === 'ROOM_NOT_FOUND') {
+          showToast(`Sanctuary "${code}" not found. Double-check the invite code.`, 'rose');
+        } else if (err.message === 'ROOM_LOCKED_FULL') {
+          showToast('Access Denied: This couple sanctuary already has 2 partners and is locked.', 'rose', 4500);
+        } else {
+          console.error('Join room error:', err);
+          showToast('Could not join room. Please check your connection and try again.', 'rose');
+        }
+      } finally {
+        joinRoomBtn.disabled = false;
+        joinRoomBtn.classList.remove('opacity-70');
+      }
+    }
+
+    function enterRoomUI(code) {
+      lobbyView.classList.add('hidden');
+      roomView.classList.remove('hidden');
+      leaveRoomBtn.classList.remove('hidden');
+
+      displayRoomCode.textContent = code;
+      inviteLinkField.value = buildInviteUrl(code);
+      applyLocalAuraStyles();
+
+      setTimeout(resizeParticleCanvas, 50);
+    }
+
+    async function leaveRoom() {
+      endThumbKissConnection();
+      if (state.roomUnsubscribe) {
+        state.roomUnsubscribe();
+        state.roomUnsubscribe = null;
+      }
+      if (state.heartbeatInterval) {
+        clearInterval(state.heartbeatInterval);
+        state.heartbeatInterval = null;
+      }
+
+      if (firebaseAvailable && state.user && state.roomCode) {
+        try {
+          const roomRef = getRoomDocRef(state.roomCode);
+          await updateDoc(roomRef, {
+            [`participants.${state.userId}.pressing`]: false,
+            [`participants.${state.userId}.hovering`]: false,
+            [`participants.${state.userId}.lastActive`]: 0
+          });
+        } catch (e) {}
+      }
+
+      state.roomCode = null;
+      state.partnerData = null;
+      state.localPressing = false;
+      state.localHovering = false;
+      state.localTrail = [];
+      state.partnerTrail = [];
+
+      roomView.classList.add('hidden');
+      leaveRoomBtn.classList.add('hidden');
+      lobbyView.classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. REAL-TIME FIRESTORE SYNC & PRESENCE (35MS ULTRA-LOW LATENCY)
+    // -------------------------------------------------------------------------
+    function subscribeToRoom(code) {
+      if (state.roomUnsubscribe) state.roomUnsubscribe();
+      const roomRef = getRoomDocRef(code);
+
+      state.roomUnsubscribe = onSnapshot(
+        roomRef,
+        (docSnap) => {
+          if (!docSnap.exists()) return;
+          const data = docSnap.data();
+
+          const allowedCount = Array.isArray(data.allowedUids) ? data.allowedUids.length : Object.keys(data.participants || {}).length;
+          if (allowedCount >= 2 || data.isLocked) {
+            roomLockBadge.textContent = '🔒 2/2 Locked';
+            roomLockBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/35';
+          } else {
+            roomLockBadge.textContent = '1/2 Open';
+            roomLockBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+          }
+
+          if (data.stats) {
+            state.stats.totalKisses = data.stats.totalKisses || 0;
+            state.stats.longestHoldSec = data.stats.longestHoldSec || 0;
+            statTotalKisses.textContent = state.stats.totalKisses;
+            statLongestHold.textContent = `${state.stats.longestHoldSec.toFixed(1)}s`;
+            if (data.stats.lastConnectedAt) {
+              statLastConnected.textContent = formatRelativeTime(data.stats.lastConnectedAt);
+            }
+          }
+
+          if (data.lastWhisper && data.lastWhisper.id !== state.lastWhisperId) {
+            state.lastWhisperId = data.lastWhisper.id;
+            lastWhisperPreview.textContent = `"${data.lastWhisper.text}"`;
+            if (data.lastWhisper.senderId !== state.userId) {
+              triggerIncomingWhisper(data.lastWhisper.senderName, data.lastWhisper.text);
+            }
+          }
+
+          const participants = data.participants || {};
+          const otherIds = Object.keys(participants).filter(uid => uid !== state.userId);
+
+          if (otherIds.length > 0) {
+            otherIds.sort((a, b) => (participants[b].lastActive || 0) - (participants[a].lastActive || 0));
+            const incomingPartner = participants[otherIds[0]];
+            const wasActive = state.partnerData && (state.partnerData.pressing || state.partnerData.hovering);
+            const nowActive = incomingPartner.pressing || incomingPartner.hovering;
+
+            if (!wasActive && nowActive) {
+              state.partnerVisualX = incomingPartner.x ?? 0.5;
+              state.partnerVisualY = incomingPartner.y ?? 0.5;
+              state.partnerVelX = 0;
+              state.partnerVelY = 0;
+              state.partnerTrail = [];
+            }
+
+            state.partnerData = incomingPartner;
+            state.partnerTargetX = incomingPartner.x ?? 0.5;
+            state.partnerTargetY = incomingPartner.y ?? 0.5;
+            applyPartnerAuraStyles(state.partnerData.aura);
+          } else {
+            state.partnerData = null;
+          }
+
+          updatePartnerUI();
+          evaluateThumbKissState();
+        },
+        (error) => {
+          console.error('Room snapshot error:', error);
+        }
+      );
+    }
+
+    function startPresenceHeartbeat() {
+      if (state.heartbeatInterval) clearInterval(state.heartbeatInterval);
+      state.heartbeatInterval = setInterval(() => {
+        if (firebaseAvailable && state.user && state.roomCode) {
+          const roomRef = getRoomDocRef(state.roomCode);
+          updateDoc(roomRef, {
+            [`participants.${state.userId}.lastActive`]: Date.now()
+          }).catch(() => {});
+        }
+      }, 8000);
+    }
+
+    function syncLocalTouchToFirebase(force = false) {
+      if (!firebaseAvailable || !state.user || !state.roomCode) return;
+      const now = Date.now();
+      if (!force && now - state.lastSyncTime < 35) return;
+      state.lastSyncTime = now;
+
+      const roomRef = getRoomDocRef(state.roomCode);
+      updateDoc(roomRef, {
+        [`participants.${state.userId}.pressing`]: state.localPressing,
+        [`participants.${state.userId}.hovering`]: state.localHovering,
+        [`participants.${state.userId}.x`]: Number(state.localX.toFixed(4)),
+        [`participants.${state.userId}.y`]: Number(state.localY.toFixed(4)),
+        [`participants.${state.userId}.lastActive`]: now
+      }).catch(() => {});
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. INTERACTIVE TOUCH PAD POINTER & HOVER RADAR HANDLING
+    // -------------------------------------------------------------------------
+    function getNormalizedCoords(clientX, clientY) {
+      const rect = touchPad.getBoundingClientRect();
+      const x = Math.max(0.06, Math.min(0.94, (clientX - rect.left) / rect.width));
+      const y = Math.max(0.06, Math.min(0.94, (clientY - rect.top) / rect.height));
+      return { x, y };
+    }
+
+    touchPad.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      await ensureAudioReady();
+      try { touchPad.setPointerCapture(e.pointerId); } catch (err) {}
+
+      const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+      state.localPressing = true;
+      state.localHovering = true;
+      state.localX = x;
+      state.localY = y;
+      state.localVisualX = x;
+      state.localVisualY = y;
+      state.localTrail = [{ x, y }];
+
+      spawnSparks(x, y, 7, state.selectedAura.hex);
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(25); } catch (err) {}
+      }
+
+      syncLocalTouchToFirebase(true);
+      evaluateThumbKissState();
+    });
+
+    touchPad.addEventListener('pointermove', (e) => {
+      const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+
+      if (state.localPressing) {
+        e.preventDefault();
+        state.localX = x;
+        state.localY = y;
+
+        if (state.isKissConnected && Math.random() > 0.5) {
+          spawnSparks(x, y, 2, '#fb7185');
+        }
+
+        syncLocalTouchToFirebase(false);
+        evaluateThumbKissState();
+      } else if (e.pointerType === 'mouse') {
+        state.localHovering = true;
+        state.localX = x;
+        state.localY = y;
+        syncLocalTouchToFirebase(false);
+        evaluateThumbKissState();
+      }
+    });
+
+    function handlePointerRelease() {
+      if (!state.localPressing) return;
+      state.localPressing = false;
+      syncLocalTouchToFirebase(true);
+      evaluateThumbKissState();
+    }
+
+    touchPad.addEventListener('pointerup', handlePointerRelease);
+    touchPad.addEventListener('pointercancel', handlePointerRelease);
+    touchPad.addEventListener('pointerleave', () => {
+      if (!state.localPressing && state.localHovering) {
+        state.localHovering = false;
+        syncLocalTouchToFirebase(true);
+        evaluateThumbKissState();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 12. PARTNER UI, PROXIMITY RADAR & THUMB KISS CONNECTION LOGIC
+    // -------------------------------------------------------------------------
+    function updatePartnerUI() {
+      const p = state.partnerData;
+      const isOnline = p && (Date.now() - (p.lastActive || 0) < 25000);
+
+      if (!p || !isOnline) {
+        partnerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+        partnerNameLabel.textContent = 'Waiting for partner...';
+        partnerStateLabel.textContent = 'Share invite link below';
+        return;
+      }
+
+      partnerNameLabel.textContent = p.name || 'Partner';
+
+      if (p.pressing) {
+        partnerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping shrink-0';
+        partnerStateLabel.textContent = 'Pressing screen live!';
+        partnerStateLabel.className = 'text-[10px] sm:text-[11px] text-rose-300 font-medium leading-tight truncate';
+      } else if (p.hovering) {
+        partnerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-violet-400 animate-pulse shrink-0';
+        partnerStateLabel.textContent = 'Hovering over pad...';
+        partnerStateLabel.className = 'text-[10px] sm:text-[11px] text-violet-300 leading-tight truncate';
+      } else {
+        partnerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        partnerStateLabel.textContent = 'Online in sanctuary';
+        partnerStateLabel.className = 'text-[10px] sm:text-[11px] text-emerald-300/80 leading-tight truncate';
+      }
+    }
+
+    function evaluateThumbKissState() {
+      const p = state.partnerData;
+      const partnerOnline = p && (Date.now() - (p.lastActive || 0) < 25000);
+      const partnerPressing = Boolean(partnerOnline && p.pressing);
+      const partnerVisible = Boolean(partnerOnline && (p.pressing || p.hovering));
+      const localVisible = state.localPressing || state.localHovering;
+      const bothPressing = state.localPressing && partnerPressing;
+
+      if (localVisible && partnerVisible) {
+        const dx = state.localVisualX - state.partnerVisualX;
+        const dy = state.localVisualY - state.partnerVisualY;
+        const distPct = Math.min(100, Math.round(Math.hypot(dx, dy) * 140));
+        proximityPill.classList.remove('hidden');
+        proximityPill.textContent = distPct <= 14 ? 'Aligned ✦ 0%' : `${distPct}% away`;
+      } else {
+        proximityPill.classList.add('hidden');
+      }
+
+      if (bothPressing) {
+        const dx = state.localVisualX - state.partnerVisualX;
+        const dy = state.localVisualY - state.partnerVisualY;
+        const distance = Math.hypot(dx, dy);
+        const alignedClose = distance < 0.21;
+        state.isAlignedClose = alignedClose;
+
+        const midX = (state.localVisualX + state.partnerVisualX) / 2;
+        const midY = (state.localVisualY + state.partnerVisualY) / 2;
+
+        if (!state.isKissConnected) {
+          startThumbKissConnection(midX, midY);
+        }
+
+        if (alignedClose) {
+          connectionStatusText.textContent = 'Thumb Kiss Connected — Hearts Aligned';
+          connectionBadge.className = 'px-3.5 py-1.5 rounded-full bg-rose-500/35 backdrop-blur-md border border-rose-400/70 text-[11px] sm:text-xs font-semibold text-white shadow-lg flex items-center gap-2 max-w-full';
+          connectionDot.className = 'w-2 h-2 rounded-full bg-rose-300 animate-ping shrink-0';
+        } else {
+          connectionStatusText.textContent = 'Connected! Slide toward partner’s print';
+          connectionBadge.className = 'px-3.5 py-1.5 rounded-full bg-violet-500/30 backdrop-blur-md border border-violet-400/50 text-[11px] sm:text-xs font-medium text-rose-100 flex items-center gap-2 max-w-full';
+          connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0';
+        }
+      } else {
+        if (state.isKissConnected) {
+          endThumbKissConnection();
+        }
+
+        if (state.localPressing && !partnerPressing) {
+          connectionStatusText.textContent = partnerOnline
+            ? `Holding... waiting for ${p.name || 'partner'}`
+            : 'Holding... waiting for partner to join';
+          connectionBadge.className = 'px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-medium text-rose-200 flex items-center gap-2 max-w-full';
+          connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0';
+        } else if (!state.localPressing && partnerPressing) {
+          connectionStatusText.textContent = `${p.name || 'Partner'} is pressing! Touch their print`;
+          connectionBadge.className = 'px-3 py-1.5 rounded-full bg-rose-500/25 backdrop-blur-md border border-rose-400/50 text-[11px] sm:text-xs font-semibold text-rose-200 flex items-center gap-2 max-w-full';
+          connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping shrink-0';
+        } else {
+          connectionStatusText.textContent = 'Press & hold your thumb on the glass';
+          connectionBadge.className = 'px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] sm:text-xs font-medium text-slate-300 flex items-center gap-2 max-w-full';
+          connectionDot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        }
+      }
+    }
+
+    function startThumbKissConnection(midX, midY) {
+      state.isKissConnected = true;
+      state.kissStartTime = Date.now();
+
+      document.body.classList.add('connected-glow');
+      touchPad.classList.add('kiss-connected');
+      centerFingerprintWrap.classList.remove('opacity-25');
+      centerFingerprintWrap.classList.add('opacity-45', 'scale-105');
+      liveTimerPill.classList.remove('hidden');
+
+      playConnectSound();
+      spawnCanvasRipple(midX, midY, '#fb7185');
+      spawnSparks(midX, midY, 24, '#fb7185');
+
+      const triggerHeartbeatVibe = () => {
+        if (navigator.vibrate) {
+          try { navigator.vibrate([70, 90, 110]); } catch (e) {}
+        }
+      };
+      triggerHeartbeatVibe();
+      state.hapticInterval = setInterval(triggerHeartbeatVibe, 1200);
+
+      state.rippleInterval = setInterval(() => {
+        if (!state.isKissConnected) return;
+        const rx = (state.localVisualX + state.partnerVisualX) / 2;
+        const ry = (state.localVisualY + state.partnerVisualY) / 2;
+        spawnCanvasRipple(rx, ry, '#fb7185');
+        spawnSparks(rx, ry, 10, '#fda4af');
+      }, 950);
+
+      state.kissTimerInterval = setInterval(() => {
+        if (!state.isKissConnected || !state.kissStartTime) return;
+        const elapsedSec = (Date.now() - state.kissStartTime) / 1000;
+        liveTimerPill.textContent = `${elapsedSec.toFixed(1)}s`;
+      }, 100);
+    }
+
+    async function endThumbKissConnection() {
+      if (!state.isKissConnected) return;
+      const durationSec = state.kissStartTime ? (Date.now() - state.kissStartTime) / 1000 : 0;
+
+      state.isKissConnected = false;
+      state.isAlignedClose = false;
+      state.kissStartTime = null;
+
+      document.body.classList.remove('connected-glow');
+      touchPad.classList.remove('kiss-connected');
+      centerFingerprintWrap.classList.add('opacity-25');
+      centerFingerprintWrap.classList.remove('opacity-45', 'scale-105');
+      liveTimerPill.classList.add('hidden');
+      liveTimerPill.textContent = '00.0s';
+
+      stopHeartbeatSound();
+      if (state.hapticInterval) { clearInterval(state.hapticInterval); state.hapticInterval = null; }
+      if (state.rippleInterval) { clearInterval(state.rippleInterval); state.rippleInterval = null; }
+      if (state.kissTimerInterval) { clearInterval(state.kissTimerInterval); state.kissTimerInterval = null; }
+
+      if (durationSec >= 0.5) {
+        const roundedSec = Number(durationSec.toFixed(1));
+        const newTotal = state.stats.totalKisses + 1;
+        const newLongest = Math.max(state.stats.longestHoldSec, roundedSec);
+
+        state.stats.totalKisses = newTotal;
+        state.stats.longestHoldSec = newLongest;
+        statTotalKisses.textContent = newTotal;
+        statLongestHold.textContent = `${newLongest.toFixed(1)}s`;
+        statLastConnected.textContent = 'Just now';
+
+        if (firebaseAvailable && state.user && state.roomCode) {
+          try {
+            const roomRef = getRoomDocRef(state.roomCode);
+            await updateDoc(roomRef, {
+              'stats.totalKisses': increment(1),
+              'stats.longestHoldSec': newLongest,
+              'stats.lastConnectedAt': Date.now()
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function spawnRipple(normX, normY) {
+      spawnCanvasRipple(normX, normY, state.selectedAura.hex);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. SEND A PULSE / WHISPER LOVE NOTES
+    // -------------------------------------------------------------------------
+    async function sendWhisper(text) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+      await ensureAudioReady();
+
+      const whisperId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      state.lastWhisperId = whisperId;
+      lastWhisperPreview.textContent = `"${cleanText}"`;
+      showToast(`Sent whisper: "${cleanText}"`, 'rose', 2500);
+
+      spawnRipple(0.5, 0.5);
+      spawnSparks(0.5, 0.5, 14, state.selectedAura.hex);
+
+      if (firebaseAvailable && state.user && state.roomCode) {
+        try {
+          const roomRef = getRoomDocRef(state.roomCode);
+          await updateDoc(roomRef, {
+            lastWhisper: {
+              id: whisperId,
+              senderId: state.userId,
+              senderName: state.nickname,
+              text: cleanText,
+              sentAt: Date.now()
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    function triggerIncomingWhisper(senderName, text) {
+      playWhisperSound();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([50, 60, 50]); } catch (e) {}
+      }
+      spawnRipple(0.5, 0.5);
+      spawnSparks(0.5, 0.5, 18, '#c084fc');
+      showToast(`${senderName}: "${text}"`, 'violet', 4500);
+    }
+
+    whisperForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (whisperInput.value.trim()) {
+        sendWhisper(whisperInput.value);
+        whisperInput.value = '';
+      }
+    });
+
+    document.querySelectorAll('.whisper-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const msg = chip.getAttribute('data-whisper');
+        if (msg) sendWhisper(msg);
+      });
+    });
+
+    function formatRelativeTime(timestampMs) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+      if (diffSec < 60) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return `${Math.floor(diffHr / 24)}d ago`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. EVENT BINDINGS & INITIALIZATION ON LOAD
+    // -------------------------------------------------------------------------
+    createRoomBtn.addEventListener('click', createRoom);
+    joinRoomBtn.addEventListener('click', joinRoom);
+    leaveRoomBtn.addEventListener('click', leaveRoom);
+
+    joinCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinRoom();
+    });
+
+    window.addEventListener('load', async () => {
+      spawnRomanticFloatingHearts();
+      renderAuraSelector();
+      applyLocalAuraStyles();
+      resizeParticleCanvas();
+      requestAnimationFrame(renderLoop);
+
+      // Pre-fill full 8-character room code if shared via URL query parameter (?room=XXXXXXXX)
+      const params = new URLSearchParams(window.location.search);
+      const sharedRoom = params.get('room');
+      if (sharedRoom) {
+        const cleanCode = sharedRoom.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        joinCodeInput.value = cleanCode;
+        showToast(`Invite code ${cleanCode} detected — enter your nickname and tap Join Sanctuary!`, 'rose', 4500);
+      }
+
+      await initFirebase();
+    });
+  </script>
+</body>
+</html>
